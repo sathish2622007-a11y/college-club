@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef0ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            width: 320px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0002;
+        }
+
+        h2 {
+            text-align: center;
+            color: #5145b8;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: #5145b8;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .switch {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .switch a {
+            color: #5145b8;
+            cursor: pointer;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="registerBox">
+        <h2>Student Registration</h2>
+
+        <input id="name" placeholder="Full Name">
+        <input id="regEmail" type="email" placeholder="Email">
+        <input id="regPassword" type="password"
+            placeholder="Password (8 characters minimum)">
+
+        <button onclick="registerStudent()">Register</button>
+
+        <p class="switch">
+            Already registered?
+            <a onclick="showLogin()">Login</a>
+        </p>
+    </div>
+
+    <div id="loginBox" style="display:none">
+        <h2>Student Login</h2>
+
+        <input id="loginEmail" type="email" placeholder="Email">
+        <input id="loginPassword" type="password"
+            placeholder="Password">
+
+        <button onclick="loginStudent()">Login</button>
+
+        <p class="switch">
+            New student?
+            <a onclick="showRegister()">Register</a>
+        </p>
+    </div>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+
+    function showLogin() {
+        document.getElementById("registerBox").style.display = "none";
+        document.getElementById("loginBox").style.display = "block";
+        document.getElementById("message").textContent = "";
+    }
+
+    function showRegister() {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("registerBox").style.display = "block";
+        document.getElementById("message").textContent = "";
+    }
+
+    // STUDENT REGISTRATION
+    async function registerStudent() {
+
+        const data = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("regEmail").value,
+            password: document.getElementById("regPassword").value
+        };
+
+        try {
+
+            const response = await fetch("/api/students/register", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            document.getElementById("message").textContent =
+                result.message;
+
+            if (response.ok) {
+                showLogin();
+                document.getElementById("message").textContent =
+                    "Registration successful! Please login.";
+            }
+
+        } catch (error) {
+
+            document.getElementById("message").textContent =
+                "Server error. Please try again.";
+
+        }
+    }
+
+    // STUDENT LOGIN
+    async function loginStudent() {
+
+        const data = {
+            email: document.getElementById("loginEmail").value,
+            password: document.getElementById("loginPassword").value
+        };
+
+        try {
+
+            const response = await fetch("/api/students/login", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            document.getElementById("message").textContent =
+                result.message;
+
+            if (response.ok) {
+
+                sessionStorage.setItem("studentName", result.name);
+                sessionStorage.setItem("studentId", result.studentId);
+
+                window.location.href = "/";
+            }
+
+        } catch (error) {
+
+            document.getElementById("message").textContent =
+                "Server error. Please try again.";
+
+        }
+    }
+
+</script>
+
+</body>
+</html>
